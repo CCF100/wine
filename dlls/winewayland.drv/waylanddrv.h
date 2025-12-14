@@ -178,11 +178,8 @@ struct wayland
     struct zwlr_data_control_manager_v1 *zwlr_data_control_manager_v1;
     struct wl_data_device_manager *wl_data_device_manager;
     struct xdg_toplevel_icon_manager_v1 *xdg_toplevel_icon_manager_v1;
-<<<<<<< HEAD
     struct wp_cursor_shape_manager_v1 *wp_cursor_shape_manager_v1;
-=======
     struct zxdg_decoration_manager_v1 *zxdg_decoration_manager_v1;
->>>>>>> xdg-decorations/jorth/xdg-decoration
     struct wayland_seat seat;
     struct wayland_keyboard keyboard;
     struct wayland_pointer pointer;
