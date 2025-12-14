@@ -38,6 +38,7 @@
 #include "xdg-shell-client-protocol.h"
 #include "wlr-data-control-unstable-v1-client-protocol.h"
 #include "xdg-toplevel-icon-v1-client-protocol.h"
+#include "xdg-decoration-unstable-v1-client-protocol.h"
 
 #include "windef.h"
 #include "winbase.h"
@@ -177,7 +178,11 @@ struct wayland
     struct zwlr_data_control_manager_v1 *zwlr_data_control_manager_v1;
     struct wl_data_device_manager *wl_data_device_manager;
     struct xdg_toplevel_icon_manager_v1 *xdg_toplevel_icon_manager_v1;
+<<<<<<< HEAD
     struct wp_cursor_shape_manager_v1 *wp_cursor_shape_manager_v1;
+=======
+    struct zxdg_decoration_manager_v1 *zxdg_decoration_manager_v1;
+>>>>>>> xdg-decorations/jorth/xdg-decoration
     struct wayland_seat seat;
     struct wayland_keyboard keyboard;
     struct wayland_pointer pointer;
@@ -223,7 +228,21 @@ struct wayland_surface_config
     int32_t width, height;
     enum wayland_surface_config_state state;
     uint32_t serial;
-    BOOL processed;
+    enum zxdg_toplevel_decoration_v1_mode decoration_mode;
+};
+
+enum wayland_surface_config_delta_mask
+{
+    WAYLAND_SURFACE_CONFIG_DELTA_SERIAL = (1 << 0),
+    WAYLAND_SURFACE_CONFIG_DELTA_SIZE = (1 << 1),
+    WAYLAND_SURFACE_CONFIG_DELTA_STATE = (1 << 2),
+    WAYLAND_SURFACE_CONFIG_DELTA_DECORATION = (1 << 3),
+};
+
+struct wayland_surface_config_delta
+{
+    enum wayland_surface_config_delta_mask mask;
+    struct wayland_surface_config config;
 };
 
 struct wayland_window_config
@@ -235,6 +254,7 @@ struct wayland_window_config
     double scale;
     BOOL visible;
     BOOL managed;
+    BOOL no_decoration;
 };
 
 struct wayland_client_surface
@@ -274,8 +294,10 @@ struct wayland_surface
             struct xdg_surface *xdg_surface;
             struct xdg_toplevel *xdg_toplevel;
             struct xdg_toplevel_icon_v1 *xdg_toplevel_icon;
+            struct zxdg_toplevel_decoration_v1 *zxdg_toplevel_decoration;
             struct wayland_shm_buffer *small_icon_buffer;
             struct wayland_shm_buffer *big_icon_buffer;
+            BOOL configured;
         };
         struct
         {
@@ -284,7 +306,9 @@ struct wayland_surface
         };
     };
 
-    struct wayland_surface_config pending, requested, processing, current;
+    struct wayland_surface_config_delta pending, requested;
+    struct wayland_surface_config processing, current;
+    BOOL processing_processed;
     BOOL resizing;
     struct wayland_window_config window;
     int content_width, content_height;
@@ -321,7 +345,8 @@ void wayland_surface_attach_shm(struct wayland_surface *surface,
 BOOL wayland_surface_reconfigure(struct wayland_surface *surface);
 BOOL wayland_surface_config_is_compatible(struct wayland_surface_config *conf,
                                           int width, int height,
-                                          enum wayland_surface_config_state state);
+                                          enum wayland_surface_config_state state,
+                                          BOOL no_decoration);
 void wayland_surface_coords_from_window(struct wayland_surface *surface,
                                         int window_x, int window_y,
                                         int *surface_x, int *surface_y);
@@ -333,7 +358,9 @@ void wayland_client_surface_attach(struct wayland_client_surface *client, HWND t
 void wayland_surface_ensure_contents(struct wayland_surface *surface);
 void wayland_surface_set_title(struct wayland_surface *surface, LPCWSTR title);
 void wayland_surface_set_icon(struct wayland_surface *surface, UINT type, const ICONINFO *ii);
-
+void wayland_surface_config_apply_delta(struct wayland_surface_config *target,
+                                        struct wayland_surface_config_delta *delta,
+                                        enum wayland_surface_config_delta_mask *target_mask);
 static inline BOOL wayland_surface_is_toplevel(struct wayland_surface *surface)
 {
     return surface->role == WAYLAND_SURFACE_ROLE_TOPLEVEL && surface->xdg_toplevel;
