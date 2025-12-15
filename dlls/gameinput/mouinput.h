@@ -24,6 +24,9 @@
 
 #include "private.h"
 
-HRESULT WINAPI mouse_input2_device_QueryDeviceInformation( v2_GameInputDeviceInfo *info );
+HRESULT mouse_input_device_InitDevice( IN v2_IGameInputDevice *device );
+HRESULT mouse_input_device_InitDInput8Device( IN v2_IGameInputDevice *device );
+HRESULT mouse_input_device_ReadCurrentStateFromHID( IN v2_IGameInputDevice *device, IN uint64_t timestamp, OUT v2_IGameInputReading **reading );
+HRESULT mouse_input_device_ReadCurrentStateFromDInput8( IN v2_IGameInputDevice *device, IN uint64_t timestamp, OUT v2_IGameInputReading **reading );
 
 #endif
